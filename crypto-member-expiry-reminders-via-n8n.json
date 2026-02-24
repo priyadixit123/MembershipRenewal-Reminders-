@@ -1,0 +1,181 @@
+{
+  "name": "Policy Renewal Reminders",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -680,
+        20
+      ],
+      "typeVersion": 1,
+      "id": "82312ac4-2e7a-405e-bb07-98234615946a"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "=Your Policy is Expiring Soon!",
+        "emailType": "text",
+        "message": "=Dear {{ $('Find Data').item.json.ClientName }},\n\nYour {{ $json.PolicyType }} policy with Policy No: {{ $('Find Data').item.json.PolicyNumber }}) is expiring on {{ $('Find Data').item.json[\"Expired Date\"] }}.\n\nPlease get in touch with us right away to renew and avoid any lapse in coverage.\n\nBest regards,\nInfyOm Team",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -100,
+        -60
+      ],
+      "id": "27ac9cda-2645-4fcf-aa07-775f1f291278",
+      "name": "Alert For Renewal Insurance",
+      "webhookId": "bc65a850-b563-480c-8186-506d28c00e67",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "stjUuumoBlfUIL1N",
+          "name": "Suresh.Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "eff6fe23-651d-474d-8d77-3734e1ac4c13",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json['Expired Date'] }}",
+              "rightValue": "={{ $('Schedule Trigger').item.json.timestamp }}"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c3c3a149-73fe-47a7-a1aa-afedd908575b",
+      "name": "Check Expired or Not",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -320,
+        20
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appPpy7OlMovX9FcB",
+          "mode": "list",
+          "cachedResultName": "SaaS Support Management",
+          "cachedResultUrl": "https://airtable.com/appPpy7OlMovX9FcB"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblBhCA68uGhUFOqG",
+          "mode": "list",
+          "cachedResultName": "Insurance",
+          "cachedResultUrl": "https://airtable.com/appPpy7OlMovX9FcB/tblBhCA68uGhUFOqG"
+        },
+        "filterByFormula": "=AND(\n  {Expired Date},\n  DATETIME_DIFF({Expired Date}, TODAY(), 'days') <= 30\n)\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -500,
+        20
+      ],
+      "id": "d74a692d-7184-479c-b2ab-2f49b03f4d1d",
+      "name": "Find Data",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "xwxnYedE3oxmtSfo",
+          "name": "Suresh.Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        140
+      ],
+      "id": "92d3aefd-3026-43a1-b6b9-6a37b0e54221",
+      "name": "No Operation, do nothing"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Find Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Expired or Not": {
+      "main": [
+        [
+          {
+            "node": "Alert For Renewal Insurance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Data": {
+      "main": [
+        [
+          {
+            "node": "Check Expired or Not",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "dd8d6111-3fff-4a81-9da6-9a439bbef0fa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fcb622cbd5234c565b9b78babeaf0ea2455df9d2aad0d1adff7c1ef99583e685"
+  },
+  "id": "7GK4Pap2jn8eG9Sx"
+}
